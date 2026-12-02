@@ -11,6 +11,7 @@ object GestureMath {
     const val INDEX_MCP = 5
     const val INDEX_PIP = 6
     const val INDEX_TIP = 8
+    const val MIDDLE_MCP = 9
     const val MIDDLE_PIP = 10
     const val MIDDLE_TIP = 12
     const val RING_PIP = 14

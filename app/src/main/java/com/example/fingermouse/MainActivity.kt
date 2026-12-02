@@ -11,6 +11,7 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.SeekBar
+import android.widget.Switch
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -29,56 +30,81 @@ class MainActivity : AppCompatActivity() {
         scrollView.addView(layout)
 
         val title = TextView(this).apply {
-            text = "FingerMouse & Otomatik Kaydirma"
+            text = "FingerMouse & S Pen Kontrolu"
             textSize = 22f
-            setPadding(0, 0, 0, 24)
+            setPadding(0, 0, 0, 16)
+        }
+
+        val toggleSwitch = Switch(this).apply {
+            text = "Kontrol Sistemi Aktif (Ac / Kapa)"
+            textSize = 16f
+            isChecked = Prefs.isEnabled(this@MainActivity)
+            setPadding(0, 12, 0, 24)
+            setOnCheckedChangeListener { _, isChecked ->
+                Prefs.setEnabled(this@MainActivity, isChecked)
+            }
         }
 
         val infoText = TextView(this).apply {
-            text = "Sabit Kaydirma Modu:\n" +
-                "• 1 parmak (isaret): Sabit miktar yukari kaydir\n" +
-                "• 2 parmak (isaret + orta): Sabit miktar asagi kaydir\n\n" +
-                "Tam Fare Modu:\n" +
-                "• 1 parmak: Imlec hareketi | Pinch: Sol tik\n" +
-                "• Basparmak + Orta: Geri | 2 parmak: Kaydir"
-            textSize = 14f
-            setPadding(0, 0, 0, 32)
+            text = "• Ekranda Kalem Alani (0 Pil): Sag kenardaki kutuya kalemle yukari/asagi cizgi ciz -> sabit kaydirir.\n" +
+                "• Havada Kalem/El Sallama: Elinde kalem varken elini havada yukari/asagi salla -> sabit kaydirir.\n" +
+                "• 1/2 Parmak Kaydirma: 1 parmak yukari, 2 parmak asagi kaydirir.\n" +
+                "• Ekrandaki 'ACIK/KAPALI' butonuna basarak istedigin an durdurabilirsin."
+            textSize = 13.5f
+            setPadding(0, 0, 0, 24)
         }
 
         val modeGroup = RadioGroup(this).apply {
             orientation = RadioGroup.VERTICAL
-            setPadding(0, 0, 0, 24)
+            setPadding(0, 0, 0, 20)
+        }
+        val rbPenPad = RadioButton(this).apply {
+            id = 1000
+            text = "Ekranda Kalem Cizim Alani (Kamerasiz, 0 Pil)"
+            textSize = 15.5f
+        }
+        val rbAirSwipe = RadioButton(this).apply {
+            id = 1003
+            text = "Havada Kalem/El Sallama (Kamera ile Yukari/Asagi)"
+            textSize = 15.5f
         }
         val rbScroll = RadioButton(this).apply {
             id = 1001
-            text = "Sabit Otomatik Kaydirma Modu (Onerilen)"
-            textSize = 16f
+            text = "1/2 Parmak Sabit Kaydirma Modu (Kamera)"
+            textSize = 15.5f
         }
         val rbMouse = RadioButton(this).apply {
             id = 1002
             text = "Tam FingerMouse Modu (Imlec + Tiklama)"
-            textSize = 16f
+            textSize = 15.5f
         }
+        modeGroup.addView(rbPenPad)
+        modeGroup.addView(rbAirSwipe)
         modeGroup.addView(rbScroll)
         modeGroup.addView(rbMouse)
 
-        if (Prefs.getMode(this) == Prefs.MODE_MOUSE) {
-            modeGroup.check(rbMouse.id)
-        } else {
-            modeGroup.check(rbScroll.id)
+        when (Prefs.getMode(this)) {
+            Prefs.MODE_AIR_SWIPE -> modeGroup.check(rbAirSwipe.id)
+            Prefs.MODE_SCROLL -> modeGroup.check(rbScroll.id)
+            Prefs.MODE_MOUSE -> modeGroup.check(rbMouse.id)
+            else -> modeGroup.check(rbPenPad.id)
         }
 
         modeGroup.setOnCheckedChangeListener { _, checkedId ->
-            val selected = if (checkedId == rbMouse.id) Prefs.MODE_MOUSE else Prefs.MODE_SCROLL
+            val selected = when (checkedId) {
+                rbAirSwipe.id -> Prefs.MODE_AIR_SWIPE
+                rbScroll.id -> Prefs.MODE_SCROLL
+                rbMouse.id -> Prefs.MODE_MOUSE
+                else -> Prefs.MODE_PEN_PAD
+            }
             Prefs.setMode(this, selected)
         }
 
-        // Kaydirma miktari (200 - 1400 px)
         val currentDist = Prefs.getScrollDistance(this)
         val distLabel = TextView(this).apply {
             text = "Kaydirma Miktari: $currentDist px"
             textSize = 15f
-            setPadding(0, 16, 0, 8)
+            setPadding(0, 12, 0, 8)
         }
         val distSeek = SeekBar(this).apply {
             max = 1200
@@ -94,12 +120,11 @@ class MainActivity : AppCompatActivity() {
             })
         }
 
-        // Bekleme suresi (300 - 2500 ms)
         val currentCd = Prefs.getCooldownMs(this)
         val cdLabel = TextView(this).apply {
             text = "Tetikleme Bekleme Suresi: $currentCd ms"
             textSize = 15f
-            setPadding(0, 24, 0, 8)
+            setPadding(0, 20, 0, 8)
         }
         val cdSeek = SeekBar(this).apply {
             max = 2200
@@ -134,6 +159,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         layout.addView(title)
+        layout.addView(toggleSwitch)
         layout.addView(infoText)
         layout.addView(modeGroup)
         layout.addView(distLabel)

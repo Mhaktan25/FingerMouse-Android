@@ -22,7 +22,7 @@
         <service
             android:name=".FingerMouseService"
             android:exported="true"
-            android:label="FingerMouse El Kontrolu"
+            android:label="FingerMouse El ve Kalem Kontrolu"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
